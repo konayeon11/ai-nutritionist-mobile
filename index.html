@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"/>
+  <title>AI 영양사 · 퀘스트+ (모바일 전용)</title>
+  <meta name="theme-color" content="#0b1020">
+  <style>
+    :root{--bg:#0b1020;--panel:#141b2e;--accent:#7cf;--accent2:#9f7cff;--good:#24d17b;--warn:#ffb020;--bad:#ff5b5b;--text:#e8eefc;--muted:#9fb3d9;--card:#1b2440}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{height:100%}
+    body{margin:0;background:#0b1020;color:var(--text);font-family:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Apple SD Gothic Neo","Noto Sans KR";line-height:1.35}
+    .app{max-width:440px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;background:radial-gradient(900px 700px at 30% 0%,#10183a 0%,#0b1020 40%)}
+    .topbar{position:sticky;top:0;z-index:10;padding:max(10px,env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(180deg,#10183a,rgba(16,24,58,0.0));border-bottom:1px solid #223056;backdrop-filter:saturate(1.2) blur(6px)}
+    .app-title{display:flex;align-items:center;gap:10px}
+    .logo{width:28px;height:28px;border-radius:8px;background:conic-gradient(from 0deg,#7cf,#9f7cff,#7cf);box-shadow:0 0 10px #7cf8}
+    .title-col{display:flex;flex-direction:column}
+    .title-col b{font-size:clamp(14px,3.5vw,16px)}
+    .small{font-size:12px;color:#9ab0de}
+    .hud{display:flex;align-items:center;gap:8px}
+    .pill{padding:4px 8px;border:1px solid #2d3b66;border-radius:999px;color:#cfe0ff;font-size:12px}
+    .xpbar{position:relative;height:8px;background:#0e1635;border:1px solid #25386c;border-radius:999px;overflow:hidden;width:120px}
+    .xpbar > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%}
+    .content{display:flex;flex-direction:column;gap:12px;padding:12px}
+    .panel{background:var(--panel);border:1px solid #223056;border-radius:14px;overflow:hidden}
+    .panel > .ph{padding:10px 12px;border-bottom:1px solid #223056;background:linear-gradient(180deg,#111a35,transparent);font-weight:700;font-size:14px}
+    .panel .section{padding:12px}
+    .inv{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-height:46vh;overflow:auto}
+    .card{background:var(--card);border:1px solid #2b3a6b;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}
+    .name{font-weight:700;display:flex;justify-content:space-between;align-items:center;font-size:14px}
+    .badge{font-size:10px;padding:2px 6px;border-radius:6px;border:1px solid #3b5399;background:#0e1938;color:#cfe0ff}
+    .badge.rare{border-color:#8a6a00;color:#ffd166}
+    .badge.epic{border-color:#3aa7bd;color:#76e4f7}
+    .badge.legend{border-color:#b43ea5;color:#ff7cf3}
+    .chip{font-size:12px;border:1px solid #35509a;color:#cfe0ff;border-radius:999px;padding:2px 6px;width:max-content}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+    .exp{font-size:12px}
+    .exp.good{color:var(--good)} .exp.warn{color:var(--warn)} .exp.bad{color:var(--bad)}
+    .meta{display:grid;grid-template-columns:1fr;gap:8px}
+    .avatar{display:flex;align-items:center;gap:10px;background:#0e1530;border:1px solid #223056;border-radius:12px;padding:10px}
+    .face{width:42px;height:42px;border-radius:10px;background:conic-gradient(from 220deg,#7cf,#9f7cff,#7cf);box-shadow:0 0 16px #7cf6}
+    .quest,.insights{background:#0e1530;border:1px solid #223056;border-radius:12px;padding:10px}
+    .quest h4,.insights h4{margin:0 0 6px 0;font-size:13px;color:#cfe0ff}
+    .quest ul{margin:0;padding-left:18px;font-size:12px}
+    .quest li.done{text-decoration:line-through;color:#7fd8a6}
+    .insights .item{font-size:12px;margin-bottom:6px}
+    .log{display:flex;flex-direction:column;gap:10px;max-height:38vh;overflow:auto;padding:10px}
+    .msg{display:flex;gap:8px;align-items:flex-start}
+    .msg .avatar-b{width:24px;height:24px;border-radius:6px;background:#234}
+    .msg.me .avatar-b{background:#2a3}
+    .bubble{background:#0f1731;border:1px solid #223056;border-radius:12px;padding:10px;flex:1}
+    .dock{position:sticky;bottom:0;z-index:20;background:linear-gradient(180deg,rgba(16,24,58,0.0),#0b1020 40%);padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #223056;display:flex;flex-direction:column;gap:8px;backdrop-filter:saturate(1.2) blur(6px)}
+    .input-row{display:flex;gap:8px}
+    input[type="text"]{flex:1;background:#0e1530;border:1px solid #23345f;border-radius:10px;padding:12px;color:#eaf2ff;min-height:44px;font-size:14px}
+    .btn-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+    button{min-height:44px;background:linear-gradient(180deg,#294bff33,#6f77ff22);border:1px solid #4454aa;border-radius:10px;padding:10px 12px;color:#e6ecff;font-weight:800}
+    .tooltip{font-size:11px;color:#9fb3d9}
+    .kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New";font-size:12px;padding:2px 6px;border-radius:6px;border:1px solid #384b7e;background:#101937}
+    @media (min-width: 769px){.app{max-width:560px}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="app-title">
+        <div class="logo"></div>
+        <div class="title-col">
+          <b>AI 영양사 · 냉장고 퀘스트+</b>
+          <span class="small">모바일 전용 UI</span>
+        </div>
+      </div>
+      <div class="hud">
+        <span class="pill">Lv.<b id="lv">1</b></span>
+        <div class="xpbar"><i id="xp"></i></div>
+      </div>
+    </div>
+    <div class="content">
+      <section class="panel" id="invPanel">
+        <div class="ph">냉장고 인벤토리</div>
+        <div class="section">
+          <div id="inv" class="inv"></div>
+          <div class="section" style="padding-top:8px;display:flex;flex-direction:column;gap:8px">
+            <button id="scanBtn">📷 스캔(랜덤)</button>
+            <button id="expireBtn">⏳ 유통기한 -1일</button>
+            <button id="clearBtn">🧹 비우기</button>
+          </div>
+          <div class="section" style="padding-top:2px;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;gap:8px;align-items:center">
+              <span class="small" style="min-width:40px">목표</span>
+              <input id="goalTime" type="number" min="5" max="60" step="5" placeholder="시간(분)"/>
+              <input id="goalSalt" type="number" min="500" max="3000" step="100" placeholder="나트륨(mg)"/>
+            </div>
+            <button id="saveGoalBtn">🎯 목표 저장</button>
+          </div>
+        </div>
+      </section>
+      <section class="panel" id="agentPanel">
+        <div class="ph">AI 에이전트 & 퀘스트</div>
+        <div class="section">
+          <div class="meta">
+            <div class="avatar">
+              <div class="face" id="avatarFace"></div>
+              <div>
+                <div><b id="avatarTitle">수습 셰프</b></div>
+                <div class="small" id="avatarHint">임박 재료 사용하면 XP 보너스!</div>
+                <label style="display:flex;align-items:center;gap:6px;font-size:12px;margin-top:6px">
+                  <input type="checkbox" id="sndToggle" checked> 효과음
+                </label>
+              </div>
+            </div>
+            <div class="quest">
+              <h4>🎯 오늘의 퀘스트</h4>
+              <ul id="questList"></ul>
+            </div>
+            <div class="insights">
+              <h4>🧠 인사이트</h4>
+              <div class="item">• 임박 재료(≤2일) 사용 가중치 <b>+15</b></div>
+              <div class="item">• “스캔→추천→완료” 루프에 피드백 효과음</div>
+              <div class="item">• 희귀 식재료 수집 뱃지</div>
+              <div class="item">• 개인 목표와 연동된 퀘스트</div>
+            </div>
+          </div>
+        </div>
+        <div class="section" style="padding-top:0">
+          <div id="log" class="log"></div>
+        </div>
+      </section>
+    </div>
+    <div class="dock">
+      <div class="input-row">
+        <input id="userText" type="text" placeholder="예) 20분 내 단백질 위주 레시피" />
+      </div>
+      <div class="btn-row">
+        <button id="recBtn">🍳 레시피</button>
+        <button id="planBtn">📅 3일 식단</button>
+        <button id="completeBtn">✅ 완료</button>
+      </div>
+      <div class="tooltip" id="xpTxt" style="text-align:center">0 / 100 XP</div>
+    </div>
+  </div>
+<script>
+const sfx={enabled:true,ctx:null,init(){if(!this.ctx)this.ctx=new(window.AudioContext||window.webkitAudioContext)()},play(t="ok"){if(!this.enabled)return;this.init();const e=this.ctx.createOscillator(),n=this.ctx.createGain();e.connect(n),n.connect(this.ctx.destination);let o=440,a=660,i=.15;"warn"===t&&(o=200,a=160,i=.25),"up"===t&&(o=523,a=784,i=.25),e.frequency.setValueAtTime(o,this.ctx.currentTime),e.frequency.linearRampToValueAtTime(a,this.ctx.currentTime+i),n.gain.setValueAtTime(.001,this.ctx.currentTime),n.gain.exponentialRampToValueAtTime(.22,this.ctx.currentTime+.02),n.gain.exponentialRampToValueAtTime(.0001,this.ctx.currentTime+i),e.start(),e.stop(this.ctx.currentTime+i+.02)}};
+document.addEventListener("visibilitychange",()=>{if("visible"===document.visibilityState&&sfx.ctx&&"suspended"===sfx.ctx.state){sfx.ctx.resume()}});
+document.addEventListener("touchend",()=>{if(sfx.ctx&&"suspended"===sfx.ctx.state)sfx.ctx.resume()},{passive:true});
+document.addEventListener("change",(e)=>{if(e.target&&e.target.id==="sndToggle"){sfx.enabled=e.target.checked;sfx.enabled&&sfx.play("ok")}});
+const ALL_ITEMS=["계란","우유","양파","대파","닭가슴살","돼지고기","두부","버섯","시금치","토마토","감자","당근","김치","치즈","요거트","밥","파스타면","참치캔","옥수수캔","라임","레몬","버터","식빵","베이글","쌀국수면"];
+const RARITY={"레몬":"legend","라임":"epic","참치캔":"rare","옥수수캔":"rare"};
+const RECIPES=[{name:"양파 계란 덮밥",need:["계란","양파","밥"],time:15,tags:["초급","가성비"],sodium:650,protein:18},{name:"닭가슴살 샐러드",need:["닭가슴살","시금치","토마토"],time:12,tags:["다이어트","단백질"],sodium:420,protein:32},{name:"두부 김치볶음",need:["두부","김치","양파"],time:18,tags:["한식","초급"],sodium:980,protein:20},{name:"크림 파스타",need:["파스타면","우유","버터"],time:20,tags:["양식"],sodium:740,protein:14},{name:"버섯볶음",need:["버섯","양파","대파"],time:10,tags:["초급","저칼로리"],sodium:350,protein:6},{name:"감자계란샐러드",need:["감자","계란","요거트"],time:17,tags:["브런치"],sodium:520,protein:12}];
+let state={level:1,xp:0,xpNext:100,inv:[],quests:[],goals:{time:null,sodium:null}};
+function loadState(){try{const e=JSON.parse(localStorage.getItem("fridgeQuestV2")||"{}");e.level&&(state.level=e.level),null!=e.xp&&(state.xp=e.xp),e.xpNext&&(state.xpNext=e.xpNext),Array.isArray(e.inv)&&(state.inv=e.inv),Array.isArray(e.quests)&&(state.quests=e.quests),e.goals&&(state.goals=e.goals)}catch(e){}}
+function saveState(){localStorage.setItem("fridgeQuestV2",JSON.stringify(state))}
+const $=e=>document.querySelector(e);const logEl=$("#log");
+function addMsg(e,t="system"){const n=document.createElement("div");n.className=`msg ${t}`,n.innerHTML=`<div class="avatar-b"></div><div class="bubble">${e}</div>`,logEl.appendChild(n),logEl.scrollTop=logEl.scrollHeight}
+function rnd(e,t){return Math.floor(Math.random()*(t-e+1))+e}
+function pick(e,t=1){const n=[...e],o=[];for(let e=0;e<t&&n.length;e++){const e=rnd(0,n.length-1);o.push(n.splice(e,1)[0])}return o}
+function rarityBadge(e){const t=RARITY[e];if(!t)return"";const n="legend"===t?"legend":"epic"===t?"epic":"rare",o="legend"===t?"전설":"epic"===t?"에픽":"레어";return`<span class="badge ${n}" title="희귀도: ${o}">${o}</span>`}
+function renderInv(){const e=$("#inv");if(e.innerHTML="",0===state.inv.length)return void(e.innerHTML='<div class="small" style="grid-column:1/-1;color:#9ab0de">아직 식재료가 없어요. <span class="kbd">스캔</span> 버튼으로 랜덤 추가!</div>');state.inv.forEach(t=>{const n=document.createElement("div");n.className="card";const o=t.expDays>=3?"good":t.expDays>=1?"warn":"bad";n.innerHTML=`
+      <div class="name"><span>${t.name}</span>${rarityBadge(t.name)}</div>
+      <div class="grid2">
+        <span class="chip">수량: ${t.qty}</span>
+        <span class="chip">D+${t.expDays}</span>
+      </div>
+      <div class="exp ${o}">${t.expDays>=0?"유통기한 "+t.expDays+"일 남음":"유통기한 지남 ("+-t.expDays+"일)"}</div>
+    `,e.appendChild(n)})}
+function scanFridge(){const e=rnd(2,4),t=pick(ALL_ITEMS,e);t.forEach(e=>{const t=state.inv.find(t=>t.name===e),n=rnd(1,2),o=rnd(1,7);t?(t.qty+=n,t.expDays=Math.max(t.expDays,o)):state.inv.push({name:e,qty:n,expDays:o})}),renderInv(),addMsg(`📷 <b>스캔 완료</b> — ${t.join(", ")} 추가됨.`,"system"),gainXP(12),sfx.play("ok"),saveState()}
+function expireDay(){state.inv.forEach(e=>e.expDays-=1),renderInv();const e=state.inv.filter(e=>e.expDays<=2).map(e=>e.name);addMsg(`⏳ 유통기한 -1일. 임박 재료: <b>${e.join(", ")||"없음"}</b>`,"system"),sfx.play(e.length?"warn":"ok"),saveState()}
+function clearInv(){state.inv=[],renderInv(),addMsg("🧹 인벤토리를 초기화했어요.","system"),saveState()}
+function regenQuests(){const e=[];e.push({key:"useSoon",text:"임박 재료 2개 이상 사용하기",done:!1,reward:20}),e.push({key:"underTime",text:`목표 시간(${state.goals.time||20}분) 내 레시피 선택`,done:!1,reward:10}),e.push({key:"underSodium",text:`목표 나트륨(${state.goals.sodium||1500}mg) 이내로 1끼 구성`,done:!1,reward:15}),state.quests=e}
+function renderQuests(){const e=$("#questList");e.innerHTML="",state.quests.forEach(t=>{const n=document.createElement("li");n.textContent=`• ${t.text} (+${t.reward}XP)`,t.done&&n.classList.add("done"),e.appendChild(n)})}
+function completeQuest(e){const t=state.quests.find(t=>t.key===e);t&&!t.done&&(t.done=!0,gainXP(t.reward),addMsg(`✅ <b>퀘스트 완료:</b> ${t.text} (+${t.reward}XP)`,"system"),sfx.play("up"),renderQuests(),saveState())}
+function recommendRecipes(e=""){const t=new Set(state.inv.map(e=>e.name)),n=state.inv.filter(e=>e.expDays<=2).map(e=>e.name),o=state.goals.time||20,a=state.goals.sodium||1500,i=RECIPES.map(i=>{const s=i.need.filter(e=>t.has(e)).length,r=i.need.filter(e=>!t.has(e));let d=10*s-3*r.length;const l=i.need.some(e=>n.includes(e));l&&(d+=15),/단백질|protein/i.test(e)&&i.protein>=20&&(d+=8);const c=(/(\d+)\s*분/.exec(e)||[])[1];return c&&i.time<=parseInt(c,10)&&(d+=6),i.time<=o&&(d+=4),i.sodium<=a&&(d+=4),{...i,missing:r,score:d,usesSoon:l}}).sort((e,t)=>t.score-e.score).slice(0,3),s=i.map(e=>`
+    <div>🍳 <b>${e.name}</b> · ${e.time}분 · Na ${e.sodium}mg</div>
+    <div class="small">필요: ${e.need.join(", ")} / 부족: <b>${e.missing.join(", ")||"없음"}</b> ${e.usesSoon?'<span style="color:#7fd8a6">· 임박재료+</span>':""}</div>
+  `).join("<hr style='border-color:#223056'>");addMsg(`🔎 <b>추천 결과</b><br>${s}`,"system"),i.some(e=>e.usesSoon)&&completeQuest("useSoon"),i.some(e=>e.time<=o)&&completeQuest("underTime"),i.some(e=>e.sodium<=a)&&completeQuest("underSodium"),gainXP(i.some(e=>e.usesSoon)?18:10),sfx.play("ok")}
+function planMeals(e=3){const t=new Set(state.inv.map(e=>e.name)),n=[];for(let o=0;o<e;o++){const e=RECIPES.map(e=>({r:e,miss:e.need.filter(e=>!t.has(e))})).sort((e,t)=>e.miss.length-t.miss.length);n.push(e[o%e.length].r)}const o=n.map((e,t)=>`Day ${t+1}: <b>${e.name}</b> (${e.time}분, Na ${e.sodium}mg)`).join("<br>"),a=new Set; n.forEach(e=>e.need.forEach(e=>{t.has(e)||a.add(e)}));const i=[...a];addMsg(`📅 <b>${e}일 식단 계획</b><br>${o}<br><br>🛒 쇼핑리스트: <b>${i.join(", ")||"없음"}</b>`,"system"),gainXP(15),sfx.play("ok")}
+function gainXP(e){for(state.xp+=e;state.xp>=state.xpNext;)state.level+=1,state.xp-=state.xpNext,state.xpNext=Math.round(1.25*state.xpNext),addMsg(`🎉 <b>레벨 업!</b> Lv.${state.level} 달성`,"system"),sfx.play("up"),$("#lv").innerText=state.level,updateAvatar();const t=Math.round(100*state.xp/state.xpNext);$("#xp").style.width=t+"%";$("#xpTxt").innerText=`${state.xp} / ${state.xpNext} XP`;saveState()}
+function updateAvatar(){const e=$("#avatarFace"),t=Math.min(22,10+2*state.level);e.style.boxShadow=`0 0 ${t}px #7cf8`;const n=state.level<3?"수습 셰프":state.level<6?"라인 셰프":state.level<9?"수석 셰프":"마스터 셰프";$("#avatarTitle").innerText=n}
+document.addEventListener("click",(e)=>{
+  const id = e.target && e.target.id;
+  if(id==="scanBtn") scanFridge();
+  if(id==="expireBtn") expireDay();
+  if(id==="clearBtn") clearInv();
+  if(id==="saveGoalBtn"){
+    const t=parseInt($("#goalTime").value||""); const s=parseInt($("#goalSalt").value||"");
+    isNaN(t)||(state.goals.time=t); isNaN(s)||(state.goals.sodium=s);
+    regenQuests(); renderQuests(); saveState();
+    addMsg(`🎯 목표 저장됨 — 시간: ${state.goals.time||"-"}분 / 나트륨: ${state.goals.sodium||"-"}mg`,"system"); sfx.play("ok");
+  }
+  if(id==="recBtn"){const t=$("#userText").value.trim(); t?addMsg(`사용자: ${t}`,"me"):addMsg("사용자: 레시피 추천해줘","me"); recommendRecipes(t);}
+  if(id==="planBtn"){addMsg("사용자: 3일 식단","me"); planMeals(3);}
+  if(id==="completeBtn"){addMsg("✅ 오늘의 요리 완료로 기록했어요.","system"); gainXP(10); sfx.play("up");}
+});
+loadState();renderInv();updateAvatar();0===state.quests.length&&regenQuests();renderQuests();addMsg('환영합니다! <b>AI 영양사 · 모바일</b>에 입장했어요.<br>스캔→추천→완료 루프를 돌려 보세요. 임박 재료 사용 시 XP 보너스!',"system");
+</script>
+</body>
+</html>
